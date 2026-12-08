@@ -1,0 +1,101 @@
+name: macos
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/macos.yml'
+
+jobs:
+  build:
+    name: macos-${{ matrix.arch }}
+    runs-on: ${{ matrix.runs-on }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - qt-ver: '5.15.2'
+            qt-arch: clang_64
+            arch: x64
+            cmake-arch: x86_64
+            runs-on: macos-15-intel
+          - qt-ver: '6.5.3'
+            qt-arch: clang_64
+            arch: arm64
+            cmake-arch: arm64
+            runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract source
+        run: |
+          unzip -q pscrcpy-src.zip
+          ls -la
+          ls QtScrcpy | head
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ matrix.qt-ver }}
+          arch: ${{ matrix.qt-arch }}
+          modules: qtmultimedia
+          cache: true
+
+      - name: Locate Qt prefix
+        id: qtprefix
+        run: |
+          echo "QT_ROOT_DIR=$QT_ROOT_DIR"
+          PREFIX=""
+          for d in "$QT_ROOT_DIR" "$QT_ROOT_DIR/macos" "$QT_ROOT_DIR/clang_64" "$QT_ROOT_DIR/../macos" "$QT_ROOT_DIR/../clang_64"; do
+            if [ -d "$d/lib/cmake/Qt5" ] || [ -d "$d/lib/cmake/Qt6" ]; then PREFIX="$d"; break; fi
+          done
+          if [ -z "$PREFIX" ]; then
+            echo "searching..."
+            PREFIX=$(dirname $(dirname $(find "$QT_ROOT_DIR/.." -maxdepth 4 -type d -name Qt6 -path '*lib/cmake*' 2>/dev/null | head -1)))
+          fi
+          echo "prefix=$PREFIX"
+          echo "prefix=$PREFIX" >> $GITHUB_OUTPUT
+
+      - name: Configure
+        run: |
+          cmake -S . -B build \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            -DCMAKE_OSX_ARCHITECTURES=${{ matrix.cmake-arch }} \
+            -DCMAKE_PREFIX_PATH=${{ steps.qtprefix.outputs.prefix }}
+
+      - name: Build
+        run: cmake --build build --config RelWithDebInfo -j 4
+
+      - name: Deploy and package
+        run: |
+          set -e
+          OUT="output/${{ matrix.arch }}/RelWithDebInfo"
+          ls -la "$OUT"
+          APP="$OUT/QtScrcpy.app"
+          test -d "$APP"
+          cp -r keymap "$APP/Contents/MacOS/" || true
+          mkdir -p "$APP/Contents/MacOS/config"
+          cp -r config/* "$APP/Contents/MacOS/config/" || true
+          macdeployqt "$APP" -always-overwrite || macdeployqt "$APP"
+          # ad-hoc sign so it runs on Apple Silicon
+          find "$APP/Contents" -type f -perm +111 -exec codesign --force --sign - {} \; || true
+          codesign --force --deep --sign - "$APP" || true
+          # rename to PSCRCPY
+          BIN="$APP/Contents/MacOS/QtScrcpy"
+          if [ -f "$BIN" ]; then
+            mv "$BIN" "$APP/Contents/MacOS/PSCRCPY"
+            /usr/libexec/PlistBuddy -c "Set :CFBundleExecutable PSCRCPY" "$APP/Contents/Info.plist" || true
+            /usr/libexec/PlistBuddy -c "Set :CFBundleName PSCRCPY" "$APP/Contents/Info.plist" || true
+            codesign --force --deep --sign - "$APP" || true
+            mv "$APP" "$OUT/PSCRCPY.app"
+            APP="$OUT/PSCRCPY.app"
+          fi
+          ditto -c -k --sequesterRsrc --keepParent "$APP" "PSCRCPY-macos-${{ matrix.arch }}.zip"
+          ls -la PSCRCPY-macos-${{ matrix.arch }}.zip
+          du -sh "$APP"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PSCRCPY-macos-${{ matrix.arch }}
+          path: PSCRCPY-macos-${{ matrix.arch }}.zip
+          if-no-files-found: error
