@@ -6,6 +6,9 @@ on:
     paths:
       - '.github/workflows/macos-arm64.yml'
 
+permissions:
+  contents: write
+
 jobs:
   build:
     name: macos-arm64
@@ -77,10 +80,12 @@ jobs:
 
       - name: Upload to release
         env:
-          GH_TOKEN: ${ secrets.GITHUB_TOKEN }
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release upload v4.2.8 "PSCRCPY-macos-arm64.zip" --clobber || \
-          gh release create v4.2.8 --title "PSCRCPY v4.2.8" --notes "macOS build" "PSCRCPY-macos-arm64.zip"
+          set -e
+          gh release view v4.2.8 >/dev/null 2>&1 || gh release create v4.2.8 --title "PSCRCPY v4.2.8" --notes "PSCRCPY v4.2.8"
+          gh release upload v4.2.8 "PSCRCPY-macos-arm64.zip" --clobber
+          gh release view v4.2.8 --json assets -q '.assets[].name'
 
       - uses: actions/upload-artifact@v4
         with:
