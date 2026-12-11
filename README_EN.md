@@ -12,6 +12,7 @@ Current version **v4.2.8**
 - **High-precision mouse** — On Windows, raw mouse input (Raw Input) is read directly, so aiming never loses pixels. Toggle it in the launch panel; the multiplier applies in real time.
 - **Keymaps load automatically** — PSCRCPY remembers the last keymap you used and loads it on connect.
 - **Visual keymap editor** — Align keys against a real device screenshot; press a key to bind it.
+- **Aim assist** — YOLO pose detection pulls the crosshair toward the target's head. `F8` toggles it, `F9` shows boxes.
 - **Input self-healing** — If a touch ever gets stuck, click "Fix Input" to release it without rebooting the phone.
 - **Clean** — No promotional text in the startup log; the version is shown in the title bar.
 
@@ -154,11 +155,43 @@ In keymap mode: moving the mouse turns the view, left click fires, and the keybo
 
 ---
 
-## 4. Keymap editor
+## 4. Aim assist (YOLO pose detection)
+
+Detects other players on the mirrored frame and pulls the crosshair toward their head.
+
+- Requires the `aim\` folder next to the executable; both files are mandatory:
+  - `aim\yolov8n-pose.onnx` — 12.9 MB, pose model
+  - `aim\onnxruntime.dll` — 10.3 MB, inference runtime
+- Inference runs on its own thread, so mirroring keeps its frame rate; about 14-30 ms per frame
+- The head point comes from pose keypoints: nose, then eyes, then ears; the box top is used as a fallback
+
+| Hotkey | Action |
+|---|---|
+| `F8` | Toggle aim assist |
+| `F9` | Show / hide detection boxes |
+
+Parameters in "Start Config":
+
+| Parameter | Description |
+|---|---|
+| Enable | Turn it on; `F8` toggles it during play |
+| Show boxes | Draw the target box and head point so you can judge detection quality |
+| Range | Only look for targets inside this square around the crosshair, 300-900 px |
+| Strength | 5-100; too high oscillates, 50-60 is a good start |
+| Head offset | Fallback height when keypoints are missing, 12% by default |
+
+Notes:
+
+- Only active in keymap mode (mouse capture is required)
+- Your own character is excluded automatically in third-person view
+- Prone or occluded targets lose keypoints, so accuracy drops
+- Log: `%APPDATA%\PSCRCPY\PSCRCPY\aim.log`; `hit` means a target was detected
+
+## 5. Keymap editor
 
 PSCRCPY ships a visual keymap editor: **align against a real screenshot, click to place a key, press a key to bind it**, then write the result back with automatic backups.
 
-### 4.1 Opening the editor
+### 5.1 Opening the editor
 
 | Platform | How to open |
 |---|---|
@@ -168,7 +201,7 @@ PSCRCPY ships a visual keymap editor: **align against a real screenshot, click t
 
 The Windows standalone build starts a local server and opens a chrome-less app window. **Closing that window exits the editor**; no background process is left behind.
 
-### 4.2 Interface overview
+### 5.2 Interface overview
 
 Top toolbar:
 
@@ -191,7 +224,7 @@ The right panel has two tabs:
 - **Visual editing** — the graphical workflow, used day to day.
 - **Raw JSON** — edit the JSON directly, then click "Apply JSON to editor" to sync back.
 
-### 4.3 Building a keymap in 6 steps
+### 5.3 Building a keymap in 6 steps
 
 1. **Connect the phone**, click "**Capture from device**", and grab an in-game screen (enter the lobby or training ground first).
 2. Click "**+ Add key**"; the cursor becomes a crosshair — click where the button is on screen.
@@ -202,7 +235,7 @@ The right panel has two tabs:
 
 > Coordinates are **relative** (0–1, origin at the top-left corner), so `x = 0.5, y = 0.5` is the exact center. A device capture matches the real game frame, so wherever you click is where the key lands.
 
-### 4.4 View parameters (mouse sensitivity)
+### 5.4 View parameters (mouse sensitivity)
 
 The "**View parameters (mouseMoveMap)**" section:
 
@@ -215,7 +248,7 @@ Tuning tip: set X and Y equal first. If horizontal turning is too fast, increase
 
 > On Windows you can also fine-tune with "Raw ×" in the launch panel; that applies instantly without editing JSON.
 
-### 4.5 Small eyes (field of view zoom)
+### 5.5 Small eyes (field of view zoom)
 
 The "**smallEyes (field of view)**" section configures the ADS/FOV button:
 
@@ -226,7 +259,7 @@ The "**smallEyes (field of view)**" section configures the ADS/FOV button:
 | Delete small eyes | Removes `mouseMoveMap.smallEyes` from the file if you do not need it |
 | Type | Fixed to `KMT_CLICK` (small eyes is a normal tap) |
 
-### 4.6 Key node types
+### 5.6 Key node types
 
 Select any node in the "**Key nodes**" list and change its `type`:
 
@@ -242,7 +275,7 @@ Each node also supports:
 - `key` — the bound key
 - `switchMap` — when ticked, pressing this key switches to another keymap script (for multi-keymap setups)
 
-### 4.7 Mouse button support
+### 5.7 Mouse button support
 
 The full set of mouse buttons can be bound:
 
@@ -256,7 +289,7 @@ The full set of mouse buttons can be bound:
 
 So you can bind fire to left click, ADS to right click, and reload or prone to a side button.
 
-### 4.8 Writing, backups and applying changes
+### 5.8 Writing, backups and applying changes
 
 - "Write to" has three options:
   - **Both (recommended)** — writes to the runtime folder and the template folder; safest
@@ -265,14 +298,14 @@ So you can bind fire to left click, ADS to right click, and reload or prone to a
 - Every write creates a **`.bak-<timestamp>` backup** in the same folder, so a bad edit is easy to undo.
 - **To apply:** return to the PSCRCPY window → re-select the keymap (or restart PSCRCPY) → press `~` to enter keymap mode.
 
-### 4.9 Tips
+### 5.9 Tips
 
 - Switch the UI between **Chinese / English** in the top right; the choice is remembered.
 - If you used the wrong background image, just capture again — placed keys are kept.
 - To build a new keymap from scratch: change "File" to a new name (e.g. `my.json`) → edit → "Replace now" creates the file.
 - To reuse someone else's config: paste the JSON in the **Raw JSON** tab → click "Apply JSON to editor" → "Replace now".
 
-### 4.10 Editor troubleshooting
+### 5.10 Editor troubleshooting
 
 | Symptom | Cause and fix |
 |---|---|
@@ -286,7 +319,7 @@ So you can bind fire to left click, ADS to right click, and reload or prone to a
 
 ---
 
-## 5. Keymap JSON structure
+## 6. Keymap JSON structure
 
 Keymap files live in `keymap/` and are plain JSON:
 
@@ -333,7 +366,7 @@ All coordinates are **relative values from 0 to 1** with the origin at the top-l
 
 ---
 
-## 6. FAQ
+## 7. FAQ
 
 | Question | Answer |
 |---|---|
@@ -348,7 +381,7 @@ All coordinates are **relative values from 0 to 1** with the origin at the top-l
 
 ---
 
-## 7. Folders
+## 8. Folders
 
 | Content | Windows | macOS |
 |---|---|---|
@@ -358,7 +391,7 @@ All coordinates are **relative values from 0 to 1** with the origin at the top-l
 
 ---
 
-## 8. Building from source
+## 9. Building from source
 
 Windows (Qt 5.15.2 + MinGW 8.1 + CMake):
 
@@ -376,7 +409,7 @@ Source archive: `pscrcpy-src.zip` in the repository root.
 
 ---
 
-## 9. Credits and license
+## 10. Credits and license
 
 Based on [QtScrcpy](https://github.com/barry-ran/QtScrcpy) (Apache-2.0); the keymap editor is an independent implementation (MIT).
 
