@@ -176,6 +176,7 @@ Parameters in "Start Config":
 |---|---|
 | Enable | Turn it on; `F8` toggles it during play |
 | Show boxes | Draw the target box and head point so you can judge detection quality |
+| Skip downed / dead | On by default. Downed enemies and corpses are ignored and the next target is used |
 | Range | Only look for targets inside this square around the crosshair, 300-900 px |
 | Strength | 5-100; too high oscillates, 50-60 is a good start |
 | Head offset | Fallback height when keypoints are missing, 12% by default |
@@ -184,6 +185,8 @@ Notes:
 
 - Only active in keymap mode (mouse capture is required)
 - Your own character is excluded automatically in third-person view
+- Box colours: green = standing, amber = crouching, grey dashed = downed/corpse (skipped)
+- Pose is decided from the box aspect ratio, whether head keypoints exist, whether the head is above the shoulders, and knee position relative to the hips
 - Prone or occluded targets lose keypoints, so accuracy drops
 - Log: `%APPDATA%\PSCRCPY\PSCRCPY\aim.log`; `hit` means a target was detected
 
