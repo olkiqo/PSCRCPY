@@ -5,14 +5,13 @@
 
 **[简体中文](README.md)** ｜ English
 
-Current version **v4.2.8**
+Current version **v5.0.0**
 
 ## Features
 
 - **High-precision mouse** — On Windows, raw mouse input (Raw Input) is read directly, so aiming never loses pixels. Toggle it in the launch panel; the multiplier applies in real time.
 - **Keymaps load automatically** — PSCRCPY remembers the last keymap you used and loads it on connect.
 - **Visual keymap editor** — Align keys against a real device screenshot; press a key to bind it.
-- **Aim assist** — YOLO pose detection pulls the crosshair toward the target's head. `F8` toggles it, `F9` shows boxes.
 - **Input self-healing** — If a touch ever gets stuck, click "Fix Input" to release it without rebooting the phone.
 - **Clean** — No promotional text in the startup log; the version is shown in the title bar.
 
@@ -20,7 +19,7 @@ Current version **v4.2.8**
 
 | Platform | File |
 |---|---|
-| Windows 10 / 11 | `PSCRCPY-v4.2.8.zip` |
+| Windows 10 / 11 | `PSCRCPY-v5.0.0.zip` |
 | macOS Apple Silicon (M1 – M4) | `PSCRCPY-macos-arm64.zip` |
 | macOS Intel | `PSCRCPY-macos-x64.zip` |
 | macOS keymap editor | `PSCRCPY-Keymap-Editor-macOS.zip` |
@@ -111,7 +110,7 @@ macOS and Linux need no extra driver.
 
 ## 2. Using PSCRCPY on Windows
 
-1. **Extract** `PSCRCPY-v4.2.8.zip` to any folder (do **not** run it from inside the archive).
+1. **Extract** `PSCRCPY-v5.0.0.zip` to any folder (do **not** run it from inside the archive).
 2. Connect the phone, enable USB debugging and authorize it (see section 1).
 3. Double-click **`PSCRCPY.exe`**.
 4. Click "**Refresh device list**" and select your phone.
