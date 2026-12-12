@@ -154,42 +154,7 @@ In keymap mode: moving the mouse turns the view, left click fires, and the keybo
 
 ---
 
-## 4. Aim assist (YOLO pose detection)
-
-Detects other players on the mirrored frame and pulls the crosshair toward their head.
-
-- Requires the `aim\` folder next to the executable; both files are mandatory:
-  - `aim\yolov8n-pose.onnx` — 12.9 MB, pose model
-  - `aim\onnxruntime.dll` — 10.3 MB, inference runtime
-- Inference runs on its own thread, so mirroring keeps its frame rate; about 14-30 ms per frame
-- The head point comes from pose keypoints: nose, then eyes, then ears; the box top is used as a fallback
-
-| Hotkey | Action |
-|---|---|
-| `F8` | Toggle aim assist |
-| `F9` | Show / hide detection boxes |
-
-Parameters in "Start Config":
-
-| Parameter | Description |
-|---|---|
-| Enable | Turn it on; `F8` toggles it during play |
-| Show boxes | Draw the target box and head point so you can judge detection quality |
-| Skip downed / dead | On by default. Downed enemies and corpses are ignored and the next target is used |
-| Range | Only look for targets inside this square around the crosshair, 300-900 px |
-| Strength | 5-100; too high oscillates, 50-60 is a good start |
-| Head offset | Fallback height when keypoints are missing, 12% by default |
-
-Notes:
-
-- Only active in keymap mode (mouse capture is required)
-- Your own character is excluded automatically in third-person view
-- Box colours: green = standing, amber = crouching, grey dashed = downed/corpse (skipped)
-- Pose is decided from the box aspect ratio, whether head keypoints exist, whether the head is above the shoulders, and knee position relative to the hips
-- Prone or occluded targets lose keypoints, so accuracy drops
-- Log: `%APPDATA%\PSCRCPY\PSCRCPY\aim.log`; `hit` means a target was detected
-
-## 5. Keymap editor
+## 4. Keymap editor
 
 PSCRCPY ships a visual keymap editor: **align against a real screenshot, click to place a key, press a key to bind it**, then write the result back with automatic backups.
 
@@ -321,7 +286,7 @@ So you can bind fire to left click, ADS to right click, and reload or prone to a
 
 ---
 
-## 6. Keymap JSON structure
+## 5. Keymap JSON structure
 
 Keymap files live in `keymap/` and are plain JSON:
 
@@ -368,7 +333,7 @@ All coordinates are **relative values from 0 to 1** with the origin at the top-l
 
 ---
 
-## 7. FAQ
+## 6. FAQ
 
 | Question | Answer |
 |---|---|
@@ -383,7 +348,7 @@ All coordinates are **relative values from 0 to 1** with the origin at the top-l
 
 ---
 
-## 8. Folders
+## 7. Folders
 
 | Content | Windows | macOS |
 |---|---|---|
@@ -393,7 +358,7 @@ All coordinates are **relative values from 0 to 1** with the origin at the top-l
 
 ---
 
-## 9. Building from source
+## 8. Building from source
 
 Windows (Qt 5.15.2 + MinGW 8.1 + CMake):
 
@@ -411,7 +376,7 @@ Source archive: `pscrcpy-src.zip` in the repository root.
 
 ---
 
-## 10. Credits and license
+## 9. Credits and license
 
 Based on [QtScrcpy](https://github.com/barry-ran/QtScrcpy) (Apache-2.0); the keymap editor is an independent implementation (MIT).
 
